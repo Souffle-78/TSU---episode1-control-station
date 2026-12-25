@@ -24,6 +24,7 @@ if (Test-Path "dist\Episode1-Windows-x64.zip") { Remove-Item -Force "dist\Episod
   --add-data "..\arm\config\joints.json;arm\config" `
   --add-data "..\kinematics\__init__.py;kinematics" `
   --add-data "..\kinematics\episode1_model.py;kinematics" `
+  --add-data "..\kinematics\episode1_poe.py;kinematics" `
   --add-data "assets;assets" `
   --additional-hooks-dir hooks `
   --collect-all numpy `
