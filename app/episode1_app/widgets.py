@@ -315,7 +315,7 @@ class ArmCanvas(QWidget):
 
         a1 = math.radians(self._angles[0])
         a2 = math.radians(-self._angles[1])
-        a3 = math.radians(-self._angles[2])
+        a3 = math.radians(self._angles[2])
         a4 = math.radians(-self._angles[3])
         proj = math.cos(a1)
         th_upper = a2

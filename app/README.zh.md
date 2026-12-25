@@ -7,6 +7,7 @@
 
 ## 已实现
 
+- 端口自动识别：启动时扫描 `/dev/cu.*`、`/dev/ttyUSB*`、`/dev/ttyACM*`、`COMx`，下拉框可刷新
 - 三语切换：中文 / English / Русский，重启后记住上次语言
 - 自适应布局：高度低于 920 px 自动紧凑模式；最小窗口 1180×760，内容可滚动
 - 浅色 / 深色双主题：顶部“夜间 / 日间”切换，重启后记住上次主题；默认浅色
@@ -42,6 +43,17 @@ EPISODE1_LANG=en QT_QPA_PLATFORM=offscreen EPISODE1_THEME=light ./run.sh --scree
 EPISODE1_LANG=ru QT_QPA_PLATFORM=offscreen EPISODE1_THEME=light ./run.sh --screenshot docs/ui_preview_ru.png
 QT_QPA_PLATFORM=offscreen EPISODE1_THEME=dark ./run.sh --screenshot docs/ui_preview_dark.png
 ```
+
+## 限位标定（J1 零点改变后）
+
+1. 连接机械臂，先在“关节控制”里确认 J1 当前角度与实际零点一致；不一致时对 J1 执行“设为零点”。
+2. 侧边栏 → **关节控制** → **限位标定…**。
+3. 速度用 `0.10 RPM` 或更低，用 `-5°/-1°`、`+1°/+5°` 手动点动到机械限位。
+4. 到限位后停，点“记录当前为最小/最大”；不要硬顶。
+5. 点“保存限位到配置”，立即生效。
+6. 若触发堵转保护，先“清除保护”再继续。
+
+标定模式会绕过软限位检查，只用于手动低速点动。App 内配置路径：macOS `~/Library/Application Support/Episode1/joints.json`；Windows `%APPDATA%\Episode1\joints.json`。CLI 仍读项目 `arm/config/joints.json`。
 
 ## 连接真实机械臂
 
@@ -116,6 +128,10 @@ IK 输入目标 x/y/z + RPY，用带关节限位的阻尼最小二乘求解，�
 **不会自动下发到机械臂**。默认 q 是官方 home `[0,90,0,0,0,0]`，TCP `[302,0,422]` mm。
 
 ![FK/IK](docs/kinematics_preview_zh.png)
+
+## 代码审计
+
+见 [docs/AUDIT.md](docs/AUDIT.md)：已修复项、仍存在风险和复现命令。
 
 ## 限制
 

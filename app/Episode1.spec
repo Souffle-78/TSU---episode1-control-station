@@ -1,13 +1,25 @@
 # -*- mode: python ; coding: utf-8 -*-
+from PyInstaller.utils.hooks import collect_submodules
+from PyInstaller.utils.hooks import collect_all
+
+datas = [('../arm/armctl.py', 'arm'), ('../arm/config/joints.json', 'arm/config'), ('../kinematics/__init__.py', 'kinematics'), ('../kinematics/episode1_model.py', 'kinematics'), ('assets', 'assets')]
+binaries = []
+hiddenimports = []
+hiddenimports += collect_submodules('x42s_stepper')
+hiddenimports += collect_submodules('can')
+hiddenimports += collect_submodules('serial')
+hiddenimports += collect_submodules('episode1_app')
+tmp_ret = collect_all('numpy')
+datas += tmp_ret[0]; binaries += tmp_ret[1]; hiddenimports += tmp_ret[2]
 
 
 a = Analysis(
     ['main.py'],
     pathex=[],
-    binaries=[],
-    datas=[('../arm/armctl.py', 'arm'), ('../arm/config/joints.json', 'arm/config'), ('../kinematics/__init__.py', 'kinematics'), ('../kinematics/episode1_model.py', 'kinematics'), ('assets/icon.png', 'assets')],
-    hiddenimports=['numpy', 'x42s_stepper', 'can', 'serial'],
-    hookspath=[],
+    binaries=binaries,
+    datas=datas,
+    hiddenimports=hiddenimports,
+    hookspath=['hooks'],
     hooksconfig={},
     runtime_hooks=[],
     excludes=[],

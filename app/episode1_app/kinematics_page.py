@@ -147,7 +147,9 @@ class KinematicsDialog(QDialog):
             self.status.setText(tr("kin.current_err"))
             return
         a = [j.angle for j in snap.joints]
-        q = [a[0], 90.0 - a[1], -a[2], a[3], -a[4], a[5]]
+        # J2 positive is physically CCW/up (verified P3, 2026-12-25):
+        # q2 = 90 + J2.  J3 positive is CW/down, so q3 = -J3.
+        q = [a[0], 90.0 + a[1], -a[2], a[3], -a[4], a[5]]
         for spin, value in zip(self.q_spins, q):
             spin.setValue(value)
         self.status.setText(tr("kin.current_ok"))

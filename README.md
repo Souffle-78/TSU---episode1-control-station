@@ -1,13 +1,10 @@
 # Robot 2026 — Episode 1 六轴机械臂
 
-> [Русская версия](README_RU.md)
-
 本目录只包含六轴机械臂：ZDT X42S_V1.0 + 17HS3401S-HG25 + UTC-T01 SLCAN，
 树莓派/笔记本通过 USB-CAN 控制。
 
 ```text
 robot-2026/
-├── README_RU.md            # русская версия
 ├── arm/                     # 本机在用的控制程序与配置
 │   ├── armctl.py            # scan/info/zero/jog/move/move-all/stop/set-id
 │   ├── track_angle.py       # 失能后手搬，实时显示输出轴角度
@@ -32,7 +29,7 @@ robot-2026/
 
 | 关节 | 减速比 | 软限位 / ° | 零点 |
 |---|---:|---|---|
-| J1 | 25 | −180…+160 | CAD home / 软件零点 |
+| J1 | 25 | −160…+160 | 中位 |
 | J2 | 20 | −30…+45 | 负限位上方约 +50° |
 | J3 | 25 | −86.5…+85.9 | 中位 |
 | J4 | 10 | −134.5…+179.7 | 中位 |
@@ -81,9 +78,10 @@ python armctl.py move-all --iface slcan --channel /dev/cu.usbmodem1101 \
 - 自适应布局：高度低于 920 px 自动紧凑模式，窗口最小 1180×760；内容过多时可滚动
 - 浅色 / 深色双主题：顶部“夜间 / 日间”一键切换，记住上次选择；默认浅色
 - 实时姿态图：零位与 CAD 一致，随 J1–J6 软件角度和 Move/Jog 指令变化
+- 限位标定：关节控制 → 限位标定，手动低速点动记录 min/max 并保存
 - 侧边栏：关节控制（六轴大面板）、正逆运动学、配置（只读限位/减速比表）、事件日志（复制/导出）
-- macOS 应用：[Episode1-macOS-arm64.zip](https://github.com/Souffle-78/episode1-control-station/releases/latest)（Apple Silicon，已本机截图验证）
-- Windows 应用：[Episode1-Windows-x64.zip](https://github.com/Souffle-78/episode1-control-station/releases/latest)（x64，GitHub Actions 构建，并已通过 Windows CI 启动/截图 smoke test；未接真实 CAN 硬件）
+- macOS 应用：[Episode1-macOS-arm64.zip](app/dist/Episode1-macOS-arm64.zip)（Apple Silicon，已本机截图验证）
+- Windows 应用：[Episode1-Windows-x64.zip](app/dist/Episode1-Windows-x64.zip)（x64，GitHub Actions 构建，并已通过 Windows CI 启动/截图 smoke test；未接真实 CAN 硬件）
 - 三语截图：[中文](app/docs/ui_preview_zh.png)、[English](app/docs/ui_preview_en.png)、[Русский](app/docs/ui_preview_ru.png)
 - 深色主题：[截图](app/docs/ui_preview_dark.png)
 - FK/IK 工作台：[截图](app/docs/kinematics_preview_zh.png)
@@ -101,7 +99,9 @@ Windows 解压后运行 `Episode1.exe`；首次运行 SmartScreen 可能提示�
 - 机构简图：[kinematic_diagram.png](kinematics/docs/kinematic_diagram.png)；
 - STEP 三视图：[three_views.png](kinematics/docs/three_views.png)；
 - 详细公式与标定步骤：[KINEMATICS.md](kinematics/docs/KINEMATICS.md)；
-- 俄语报告：[advisor_report_ru.md](kinematics/docs/advisor_report_ru.md)。
+- 俄语导师报告：[advisor_report_ru.md](kinematics/docs/advisor_report_ru.md)。
+- 俄语中期报告（含公式、DH、FK/IK、P0 测量和缺失数据）：[DOCX](kinematics/docs/advisor_report_ru_interim.docx) / [PDF](kinematics/docs/advisor_report_ru_interim.pdf)。
+- 中文中期报告（自己修改用）：[DOCX](kinematics/docs/advisor_report_zh_interim.docx) / [PDF](kinematics/docs/advisor_report_zh_interim.pdf)。
 
 注意：`armctl.py state` 的角度不是 DH 角 `q`，也不是电机角 `m`；上实机前必须先按
 `KINEMATICS.md` 第 7 节标定零点和方向。
@@ -114,9 +114,16 @@ Windows 解压后运行 `Episode1.exe`；首次运行 SmartScreen 可能提示�
 4. `disable` 会让关节失去保持力，必须托住；`stop` 不切断电源。
 5. 做大角度动作前把底座夹紧；第一次动作手放在电源开关上。
 
+## 仍需完成
 
-详细记录见 [docs/validation.md](docs/validation.md) 和
-[docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md)。
+1. J2 负限位起步异常（KI-001）根因未定位，现用“零点上移”规避。
+2. 通电全行程没有跑过，只验证了小角度和同步；需要人守着逐段测试。
+3. 报告仍是 `*_DRAFT.docx`，等导师审阅后再定稿。
+4. 若要自动回零，需要限位开关或绝对多圈编码器。
+
+详细记录见 [docs/validation.md](docs/validation.md)、
+[docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md) 和
+[app/docs/AUDIT.md](app/docs/AUDIT.md)。
 
 ## 发布包
 
