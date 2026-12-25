@@ -42,7 +42,7 @@ cd kinematics
 ./run.sh episode1_poe.py --q-deg "0 90 -10 0 0 0" --compare
 ```
 
-The last three poses are P0, P1 (J2 actual 9.43 deg), and P2 (J3 +10 deg).
+The last three entries are P0, a numerical test angle corresponding to the old P1 angle (not a valid physical validation point), and P2 (J3 +10 deg).
 `--compare` prints both PoE and DH TCP positions and the maximum matrix
 difference.
 
@@ -51,7 +51,7 @@ difference.
 | Pose | q (DH, deg) | PoE TCP (mm) | DH TCP (mm) | max abs diff |
 |---|---|---:|---:|---:|
 | P0 home | [0, 90, 0, 0, 0, 0] | (302.000, 0, 422.000) | (302.000, 0, 422.000) | 5.6e-16 |
-| P1 (J2 actual 9.43°) | [0, 80.57, 0, 0, 0, 0] | (340.606, 0, 378.071) | (340.606, 0, 378.071) | 1.1e-13 |
+| test angle (old P1, invalid) | [0, 80.57, 0, 0, 0, 0] | (340.606, 0, 378.071) | (340.606, 0, 378.071) | 1.1e-13 |
 | P2 (J3 +10°) | [0, 90, -10, 0, 0, 0] | (307.972, 0, 378.258) | (307.972, 0, 378.258) | 2.1e-15 |
 
 PoE and DH agree to better than 1e-9. This is a mathematical consistency
@@ -67,6 +67,7 @@ report (P0 ~0; P1/P2 have z bias about 8–13 mm).
 - The current model is the flange centre, without gripper/tool offset.
 - Do not mix space screw axes (used here) with body screw axes; the product
   order is different (`M * B1 * ... * B6` for body axes).
-- Current IK in `episode1_model.py` still uses DH + geometric Jacobian + DLS.
-  PoE is currently used for FK verification; a full PoE-based IK/Jacobian is
-  a later extension.
+- PoE is now the primary FK used by the app (`kinematics_page.py` calls
+  `fk_poe`); DH remains the source of geometry, a numerical cross-check, and
+  the basis of the current IK (geometric Jacobian + DLS).
+  A full PoE-based IK/Jacobian is a later extension.
