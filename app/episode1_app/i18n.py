@@ -23,9 +23,9 @@ _STRINGS: Dict[str, Dict[str, str]] = {
     },
     "app.author_tip": {"zh": "作者：SYJJ", "en": "Author: SYJJ", "ru": "Автор: SYJJ"},
     "app.version": {
-        "zh": "正式版 1.0.8  ·  桌面端",
-        "en": "RELEASE 1.0.8  ·  DESKTOP",
-        "ru": "ВЕРСИЯ 1.0.8  ·  DESKTOP",
+        "zh": "正式版 1.0.9  ·  桌面端",
+        "en": "RELEASE 1.0.9  ·  DESKTOP",
+        "ru": "ВЕРСИЯ 1.0.9  ·  DESKTOP",
     },
     "language": {"zh": "语言", "en": "LANG", "ru": "ЯЗЫК"},
     "theme.dark": {"zh": "夜间", "en": "Dark", "ru": "Тёмная"},
@@ -192,9 +192,9 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "ru": "Прямая / обратная кинематика",
     },
     "kin.sub": {
-        "zh": "官方 DH 模型；FK 由关节角算 TCP，IK 用阻尼最小二乘数值解。角度单位 °，位置 mm。",
-        "en": "Official DH model; FK computes TCP from joint angles, IK uses damped least squares. Degrees, millimetres.",
-        "ru": "Официальная DH-модель; FK считает TCP по углам, IK — демпфированный МНК. Градусы, миллиметры.",
+        "zh": "正运动学 PoE（DH 作对照）；IK 用 DH + 阻尼最小二乘。角度单位 °，位置 mm。",
+        "en": "FK uses Product of Exponentials (DH as control); IK uses DH + damped least squares. Degrees, millimetres.",
+        "ru": "FK — произведение экспонент (DH — контроль); IK — DH + демпфированный МНК. Градусы, миллиметры.",
     },
     "kin.joints": {
         "zh": "关节角 q（DH）", "en": "Joint angles q (DH)", "ru": "Углы q (DH)",
