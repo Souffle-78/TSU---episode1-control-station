@@ -23,9 +23,9 @@ _STRINGS: Dict[str, Dict[str, str]] = {
     },
     "app.author_tip": {"zh": "作者：SYJJ", "en": "Author: SYJJ", "ru": "Автор: SYJJ"},
     "app.version": {
-        "zh": "正式版 1.0.6  ·  桌面端",
-        "en": "RELEASE 1.0.6  ·  DESKTOP",
-        "ru": "ВЕРСИЯ 1.0.6  ·  DESKTOP",
+        "zh": "正式版 1.0.7  ·  桌面端",
+        "en": "RELEASE 1.0.7  ·  DESKTOP",
+        "ru": "ВЕРСИЯ 1.0.7  ·  DESKTOP",
     },
     "language": {"zh": "语言", "en": "LANG", "ru": "ЯЗЫК"},
     "theme.dark": {"zh": "夜间", "en": "Dark", "ru": "Тёмная"},

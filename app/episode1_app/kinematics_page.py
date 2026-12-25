@@ -16,12 +16,14 @@ from .i18n import tr
 from .theme import C
 
 try:
-    from kinematics.episode1_model import fk, ik, Q_LIMITS_DEG, _rpy_matrix
+    from kinematics.episode1_model import ik, Q_LIMITS_DEG, _rpy_matrix
+    from kinematics.episode1_poe import fk_poe
 except Exception:  # pragma: no cover - path bootstrap
     _root = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parents[2]))
     if str(_root) not in sys.path:
         sys.path.insert(0, str(_root))
-    from kinematics.episode1_model import fk, ik, Q_LIMITS_DEG, _rpy_matrix
+    from kinematics.episode1_model import ik, Q_LIMITS_DEG, _rpy_matrix
+    from kinematics.episode1_poe import fk_poe
 
 
 def _spin(lo: float, hi: float, value: float, suffix: str = "") -> QDoubleSpinBox:
@@ -38,7 +40,7 @@ def _spin(lo: float, hi: float, value: float, suffix: str = "") -> QDoubleSpinBo
 
 
 class KinematicsDialog(QDialog):
-    """Small FK/IK workbench using the official DH model."""
+    """FK/IK workbench: PoE for FK, DH + DLS for IK."""
 
     def __init__(self, parent: QWidget | None = None, backend=None) -> None:
         super().__init__(parent)
@@ -157,7 +159,7 @@ class KinematicsDialog(QDialog):
 
     def _compute_fk(self) -> None:
         try:
-            T = fk(np.deg2rad(self._q()))
+            T = fk_poe(self._q())
             x, y, z = T[:3, 3]
             rpy = np.rad2deg([
                 math.atan2(T[2, 1], T[2, 2]),
