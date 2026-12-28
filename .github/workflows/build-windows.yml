@@ -29,6 +29,11 @@ jobs:
       - name: Build exe
         shell: pwsh
         run: ./build_windows.ps1
+      - name: Verify macOS spec was not modified
+        shell: pwsh
+        run: |
+          $changed = git status --porcelain -- Episode1.spec
+          if ($changed) { throw "Windows build modified tracked Episode1.spec: $changed" }
       - name: Smoke test exe
         shell: pwsh
         run: |
