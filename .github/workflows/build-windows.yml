@@ -2,6 +2,10 @@ name: build-windows
 
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - "app/**"
+      - ".github/workflows/build-windows.yml"
   push:
     branches: [main]
     paths:
@@ -26,6 +30,12 @@ jobs:
           .venv-win\Scripts\python.exe -m pip install --upgrade pip
           .venv-win\Scripts\python.exe -m pip install -r requirements.txt
           .venv-win\Scripts\python.exe -m pip install "pyinstaller==6.22.3"
+      - name: Port filter unit tests
+        shell: pwsh
+        run: |
+          $env:QT_QPA_PLATFORM = "offscreen"
+          $env:PYTHONUTF8 = "1"
+          .venv-win\Scripts\python.exe -m unittest discover -s windows\tests -v
       - name: Build exe
         shell: pwsh
         run: ./build_windows.ps1
