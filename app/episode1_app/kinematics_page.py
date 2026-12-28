@@ -26,10 +26,16 @@ except Exception:  # pragma: no cover - path bootstrap
     from kinematics.episode1_poe import fk_poe
 
 
-def _spin(lo: float, hi: float, value: float, suffix: str = "") -> QDoubleSpinBox:
+def _spin(
+    lo: float,
+    hi: float,
+    value: float,
+    suffix: str = "",
+    decimals: int = 3,
+) -> QDoubleSpinBox:
     s = QDoubleSpinBox()
     s.setRange(lo, hi)
-    s.setDecimals(1)
+    s.setDecimals(decimals)
     s.setSingleStep(1.0)
     s.setValue(value)
     if suffix:
@@ -77,7 +83,7 @@ class KinematicsDialog(QDialog):
         self.q_spins: list[QDoubleSpinBox] = []
         for i in range(6):
             lg.addWidget(QLabel(f"q{i + 1}"), i + 1, 0)
-            s = _spin(-360, 360, (0, 90, 0, 0, 0, 0)[i], " °")
+            s = _spin(-360, 360, (0, 90, 0, 0, 0, 0)[i], " °", 3)
             self.q_spins.append(s)
             lg.addWidget(s, i + 1, 1)
         self.use_current_btn = QPushButton(tr("kin.use_current"))
@@ -99,8 +105,8 @@ class KinematicsDialog(QDialog):
         rg.setHorizontalSpacing(10)
         rg.setVerticalSpacing(8)
         rg.addWidget(self._section(tr("kin.target")), 0, 0, 1, 4)
-        self.xyz = [_spin(-1000, 1000, v, " mm") for v in (302, 0, 422)]
-        self.rpy = [_spin(-180, 180, v, " °") for v in (135, -90, 45)]
+        self.xyz = [_spin(-1000, 1000, v, " mm", 3) for v in (302, 0, 422)]
+        self.rpy = [_spin(-180, 180, v, " °", 3) for v in (135, -90, 45)]
         for i, lab in enumerate(("X", "Y", "Z")):
             rg.addWidget(QLabel(lab), i + 1, 0)
             rg.addWidget(self.xyz[i], i + 1, 1)
@@ -157,7 +163,7 @@ class KinematicsDialog(QDialog):
         self.status.setText(tr("kin.current_ok"))
         self._compute_fk()
 
-    def _compute_fk(self) -> None:
+    def _compute_fk(self, update_target: bool = True) -> None:
         try:
             T = fk_poe(self._q())
             x, y, z = T[:3, 3]
@@ -166,15 +172,16 @@ class KinematicsDialog(QDialog):
                 math.asin(float(np.clip(-T[2, 0], -1.0, 1.0))),
                 math.atan2(T[1, 0], T[0, 0]),
             ])
-            self.xyz[0].setValue(float(x))
-            self.xyz[1].setValue(float(y))
-            self.xyz[2].setValue(float(z))
-            for s, v in zip(self.rpy, rpy):
-                s.setValue(float(v))
-            self.status.setText(tr("kin.fk_ok", x=f"{x:.1f}", y=f"{y:.1f}", z=f"{z:.1f}"))
+            if update_target:
+                self.xyz[0].setValue(float(x))
+                self.xyz[1].setValue(float(y))
+                self.xyz[2].setValue(float(z))
+                for s, v in zip(self.rpy, rpy):
+                    s.setValue(float(v))
+            self.status.setText(tr("kin.fk_ok", x=f"{x:.3f}", y=f"{y:.3f}", z=f"{z:.3f}"))
             self.result.setText(
-                tr("kin.result", x=f"{x:.1f}", y=f"{y:.1f}", z=f"{z:.1f}",
-                   r=f"{rpy[0]:.1f}", p=f"{rpy[1]:.1f}", yaw=f"{rpy[2]:.1f}")
+                tr("kin.result", x=f"{x:.3f}", y=f"{y:.3f}", z=f"{z:.3f}",
+                   r=f"{rpy[0]:.3f}", p=f"{rpy[1]:.3f}", yaw=f"{rpy[2]:.3f}")
             )
         except Exception as exc:
             self.status.setText(tr("kin.error", error=str(exc)))
@@ -194,6 +201,7 @@ class KinematicsDialog(QDialog):
             return
         for s, v in zip(self.q_spins, np.rad2deg(res.q)):
             s.setValue(float(v))
-        self._compute_fk()
+        # Preserve the user's IK target; show the achieved pose separately.
+        self._compute_fk(update_target=False)
         self.status.setText(tr("kin.ik_ok", e=f"{res.position_error_mm:.2f}",
                                r=f"{res.rotation_error_deg:.2f}"))

@@ -589,10 +589,22 @@ class ConfigDialog(QDialog):
 
     def _refresh(self, snap: Snapshot) -> None:
         self._snap = snap
+        connected = bool(snap.connected and snap.joints)
+        if not connected:
+            # Offline / Demo-disconnected: never show simulated telemetry.
+            self.info.setText(f"{tr('port')}: —")
+            self.table.setRowCount(0)
+            self.edit_joint.setEnabled(False)
+            self.edit_min.setEnabled(False)
+            self.edit_max.setEnabled(False)
+            self.save_btn.setEnabled(False)
+            self.edit_status.setText("")
+            return
         self.info.setText(
             f"{tr('port')}: {snap.port}    {snap.voltage:.2f} V    "
             f"{snap.current_a:.2f} A    {snap.temp_c:.1f} °C"
         )
+        self.table.setRowCount(len(snap.joints))
         for row, j in enumerate(snap.joints):
             values = [
                 f"J{j.index} {tr(f'joint.{j.index}')}", str(j.can_id), f"{j.gear_ratio:g}:1",
@@ -601,13 +613,11 @@ class ConfigDialog(QDialog):
             ]
             for col, value in enumerate(values):
                 self.table.setItem(row, col, QTableWidgetItem(value))
-        connected = bool(snap.joints)
         self.edit_joint.setEnabled(connected)
         self.edit_min.setEnabled(connected)
         self.edit_max.setEnabled(connected)
         self.save_btn.setEnabled(connected)
-        if connected:
-            self._load_limits(int(self.edit_joint.currentData()))
+        self._load_limits(int(self.edit_joint.currentData()))
 
     def _joint_state(self, index: int):
         if not self._snap:

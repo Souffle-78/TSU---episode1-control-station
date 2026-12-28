@@ -197,7 +197,7 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "ru": "FK — произведение экспонент (DH — контроль); IK — DH + демпфированный МНК. Градусы, миллиметры.",
     },
     "kin.joints": {
-        "zh": "关节角 q（DH）", "en": "Joint angles q (DH)", "ru": "Углы q (DH)",
+        "zh": "关节角 q（PoE 主算法 / DH 参数）", "en": "Joint angles q (PoE primary / DH parameters)", "ru": "Углы q (PoE основной / параметры DH)",
     },
     "kin.target": {
         "zh": "目标位姿（TCP）", "en": "Target pose (TCP)", "ru": "Целевая поза (TCP)",
@@ -216,9 +216,9 @@ _STRINGS: Dict[str, Dict[str, str]] = {
         "ru": "FK: TCP = ({x}, {y}, {z}) мм",
     },
     "kin.result": {
-        "zh": "TCP x={x} y={y} z={z} mm；RPY r={r} p={p} y={yaw} °",
-        "en": "TCP x={x} y={y} z={z} mm; RPY r={r} p={p} y={yaw} °",
-        "ru": "TCP x={x} y={y} z={z} мм; RPY r={r} p={p} y={yaw} °",
+        "zh": "达成位姿：TCP x={x} y={y} z={z} mm；RPY r={r} p={p} y={yaw} °",
+        "en": "Achieved pose: TCP x={x} y={y} z={z} mm; RPY r={r} p={p} y={yaw} °",
+        "ru": "Достигнутая поза: TCP x={x} y={y} z={z} мм; RPY r={r} p={p} y={yaw} °",
     },
     "kin.ik_ok": {
         "zh": "IK 收敛：位置误差 {e} mm，姿态误差 {r}°",
@@ -276,6 +276,23 @@ _STRINGS: Dict[str, Dict[str, str]] = {
 LANG = "zh"
 
 
+class Translated(str):
+    """String that knows its i18n key and format args.
+
+    Log entries keep this metadata so switching language can re-render the
+    complete history instead of leaving older lines in the previous language.
+    """
+
+    key: str
+    kwargs: dict
+
+    def __new__(cls, text: str, key: str, kwargs: dict):
+        obj = str.__new__(cls, text)
+        obj.key = key
+        obj.kwargs = kwargs
+        return obj
+
+
 def set_language(code: str) -> None:
     global LANG
     LANG = code if code in ("zh", "en", "ru") else "en"
@@ -287,6 +304,7 @@ def tr(key: str, **kwargs) -> str:
         return key
     text = entry.get(LANG) or entry.get("en") or next(iter(entry.values()))
     try:
-        return text.format(**kwargs)
+        rendered = text.format(**kwargs)
     except Exception:
-        return text
+        rendered = text
+    return Translated(rendered, key, kwargs)
