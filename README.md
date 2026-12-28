@@ -3,6 +3,10 @@
 本目录只包含六轴机械臂：ZDT X42S_V1.0 + 17HS3401S-HG25 + UTC-T01 SLCAN，
 树莓派/笔记本通过 USB-CAN 控制。
 
+> **双平台协作**：本仓库由 macOS 与 Windows 两台电脑上的 Harness 共同开发。
+> 开始任务前请读 [`AGENTS.md`](AGENTS.md) 和 [`docs/COLLABORATION.md`](docs/COLLABORATION.md)；
+> Windows 端入口提示词在 [`docs/WINDOWS_AGENT.md`](docs/WINDOWS_AGENT.md)。
+
 ```text
 robot-2026/
 ├── arm/                     # 本机在用的控制程序与配置
