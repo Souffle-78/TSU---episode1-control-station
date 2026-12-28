@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import os
 import re
+from datetime import datetime
 from typing import Dict, Optional
 
 from PySide6.QtCore import QSettings, Qt
@@ -29,7 +30,7 @@ from PySide6.QtWidgets import (
 )
 
 from .backend import BackendBase, DemoBackend, SlcanBackend
-from .i18n import LANGUAGES, set_language, tr
+from .i18n import LANGUAGES, Translated, set_language, tr
 from .models import Snapshot, STATUS_PROTECTED
 from .theme import C, apply_theme
 from .widgets import ArmCanvas, JointCard, LogView, MetricCard, PortComboBox
@@ -62,7 +63,7 @@ class MainWindow(QMainWindow):
         self.page_key = "overview"
         self._last_port = self.settings.value("last_port", "DEMO")
         self._log_lines: list[str] = []
-        self._log_entries: list[tuple[str, str]] = []
+        self._log_entries: list[tuple[str, str, Optional[str], dict]] = []
         mode = str(os.environ.get("EPISODE1_THEME") or self.settings.value("theme", "light")).lower()
         if mode not in ("light", "dark"):
             mode = "light"
@@ -75,11 +76,6 @@ class MainWindow(QMainWindow):
         self.resize(1440, 900)
         self.setMinimumSize(1180, 760)
         self._build_ui()
-        if str(self._last_port).strip().upper() == "DEMO":
-            seen = self._serial_ports()
-            if seen:
-                self._refresh_ports(seen[0][0])
-                self.port.setCurrentText(seen[0][0])
 
         self._attach_backend(self.backend)
         # The packaged app starts in DEMO; make it live immediately so Move/Jog
@@ -502,8 +498,7 @@ class MainWindow(QMainWindow):
         row.addWidget(canvas_panel, 1)
 
         self.log = LogView()
-        for level, message in self._log_entries:
-            self.log.append(level, message)
+        self._replay_logs()
         self.log.setFixedWidth(480)
         row.addWidget(self.log)
         return row
@@ -574,13 +569,23 @@ class MainWindow(QMainWindow):
         for p in list_ports.comports():
             dev = (p.device or "").strip()
             desc = (p.description or "").strip()
+            hwid = (p.hwid or "").strip()
             if not dev:
                 continue
             is_mac = dev.startswith(("/dev/cu.", "/dev/ttyUSB", "/dev/ttyACM"))
             is_win = bool(re.fullmatch(r"COM\d+", dev, re.IGNORECASE))
             if not (is_mac or is_win):
                 continue
-            if "Bluetooth" in desc or "debug-console" in dev:
+            # Windows localizes the Bluetooth description (e.g. "蓝牙链接上的标准串行").
+            # Exclude it by description *and* hardware id, never by COM number.
+            probe = f"{desc} {hwid}".lower()
+            if (
+                "bluetooth" in probe
+                or "蓝牙" in desc
+                or "bth" in probe
+                or "rfcomm" in probe
+                or "debug-console" in dev
+            ):
                 continue
             found.append((dev, desc))
         return sorted(set(found), key=lambda x: x[0])
@@ -598,7 +603,12 @@ class MainWindow(QMainWindow):
             idx = self.port.count() - 1
             self.port.setItemData(idx, f"{dev}\n{desc}" if desc else dev, Qt.ItemDataRole.ToolTipRole)
         if current not in [self.port.itemText(i) for i in range(self.port.count())]:
-            self.port.addItem(current)
+            # A saved port may no longer exist (or is a filtered Bluetooth COM).
+            # On initialization fall back to DEMO; do not resurrect it.
+            if preferred is not None:
+                current = "DEMO"
+            else:
+                self.port.addItem(current)
         self.port.setCurrentText(current)
         self.port.blockSignals(False)
 
@@ -850,11 +860,38 @@ class MainWindow(QMainWindow):
             except Exception as exc:
                 self._on_log("error", str(exc))
 
-    def _on_log(self, level: str, message: str) -> None:
-        self._log_lines.append(str(message))
-        self._log_entries.append((str(level), str(message)))
-        if hasattr(self, "log"):
+    def _render_log_entry(self, entry: tuple[str, str, Optional[str], dict]) -> tuple[str, str]:
+        level, stamp, key, payload = entry
+        if key:
+            message = tr(key, **payload)
+        else:
+            message = str(payload)
+        return str(level), f"{stamp}  {message}"
+
+    def _replay_logs(self) -> None:
+        if not hasattr(self, "log"):
+            return
+        self.log.text.clear()
+        self._log_lines = []
+        for entry in self._log_entries:
+            level, message = self._render_log_entry(entry)
+            self._log_lines.append(message)
             self.log.append(level, message)
+
+    def _on_log(self, level: str, message: object) -> None:
+        stamp = datetime.now().strftime("%H:%M:%S")
+        if isinstance(message, Translated):
+            key: Optional[str] = message.key
+            payload = dict(message.kwargs)
+        else:
+            key = None
+            payload = str(message)
+        entry = (str(level), stamp, key, payload)
+        self._log_entries.append(entry)
+        rendered_level, rendered = self._render_log_entry(entry)
+        self._log_lines.append(rendered)
+        if hasattr(self, "log"):
+            self.log.append(rendered_level, rendered)
 
     def _append_welcome(self) -> None:
         self._on_log("info", tr("msg.ready"))

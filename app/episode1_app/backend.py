@@ -45,7 +45,7 @@ DEFAULT_JOINTS = [
 
 class BackendBase(QObject):
     snapshotChanged = Signal(object)
-    log = Signal(str, str)  # level, message
+    log = Signal(str, object)  # level, message (Translated keeps its i18n key)
     connectionChanged = Signal(bool)
     error = Signal(str)
 
@@ -94,9 +94,10 @@ class BackendBase(QObject):
     def snapshot(self) -> Snapshot:
         raise NotImplementedError
 
-    def _emit_log(self, level: str, message: str) -> None:
-        stamp = datetime.now().strftime("%H:%M:%S")
-        self.log.emit(level, f"{stamp}  {message}")
+    def _emit_log(self, level: str, message: object) -> None:
+        # Timestamping is done by the GUI; this keeps translated messages
+        # structured so a language switch can re-render history.
+        self.log.emit(level, message)
 
 
 class DemoBackend(BackendBase):
