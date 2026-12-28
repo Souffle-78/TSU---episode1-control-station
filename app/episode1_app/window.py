@@ -593,8 +593,13 @@ class MainWindow(QMainWindow):
     def _refresh_ports(self, preferred: str | None = None) -> None:
         if not hasattr(self, "port"):
             return
-        current = (preferred or self.port.currentText() or "DEMO").strip() or "DEMO"
+        requested = (preferred or self.port.currentText() or "DEMO").strip() or "DEMO"
         devices = self._serial_ports()
+        choices = ["DEMO"] + [dev for dev, _desc in devices]
+        selected = next(
+            (item for item in choices if item.casefold() == requested.casefold()),
+            "DEMO",
+        )
         self.port.blockSignals(True)
         self.port.clear()
         self.port.addItem("DEMO")
@@ -602,14 +607,7 @@ class MainWindow(QMainWindow):
             self.port.addItem(dev)
             idx = self.port.count() - 1
             self.port.setItemData(idx, f"{dev}\n{desc}" if desc else dev, Qt.ItemDataRole.ToolTipRole)
-        if current not in [self.port.itemText(i) for i in range(self.port.count())]:
-            # A saved port may no longer exist (or is a filtered Bluetooth COM).
-            # On initialization fall back to DEMO; do not resurrect it.
-            if preferred is not None:
-                current = "DEMO"
-            else:
-                self.port.addItem(current)
-        self.port.setCurrentText(current)
+        self.port.setCurrentText(selected)
         self.port.blockSignals(False)
 
     def _language_changed(self, _index: int) -> None:
